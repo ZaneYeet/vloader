@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vloader</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <!-- Hidden SVG Filter for True Edge Lens Refraction (#liquid-glass-rim) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;opacity:0;" aria-hidden="true">
+    <defs>
+      <filter id="liquid-glass-rim" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feImage id="liquid-glass-rim-map" href="" result="dispMap" preserveAspectRatio="none" />
+        <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="14" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="app-shell" data-nav-pos="left">
+    <!-- Subtle Aether Film Grain -->
+    <div class="aether-grain" aria-hidden="true"></div>
+
+    <!-- Thumbnail-Derived Ambient Backdrop (Zero UI Chrome Color — Thumbnail Only) -->
+    <div id="ambient-backdrop" class="ambient-backdrop">
+      <img id="ambient-backdrop-img" class="ambient-backdrop-img" alt="" />
+      <div class="ambient-backdrop-vignette"></div>
+    </div>
+
+    <!-- Adaptive Floating Capsule Navigation Dock -->
+    <div class="nav-dock-wrapper">
+      <nav class="nav-dock glass-bezel" aria-label="Primary Navigation">
+        <div class="glass-rim-refract"></div>
+        <button class="nav-item active" data-view="view-link" data-index="0" title="Search & Link">
+          <span class="nav-icon-halo">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <span class="nav-label">Search</span>
+        </button>
+
+        <button class="nav-item" data-view="view-downloading" data-index="1" title="Downloads">
+          <span class="nav-icon-halo">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          </span>
+          <span class="nav-label">Downloads</span>
+          <span id="nav-dl-badge" class="nav-badge hidden">0</span>
+        </button>
+
+        <button class="nav-item" data-view="view-library" data-index="2" title="Library">
+          <span class="nav-icon-halo">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+          </span>
+          <span class="nav-label">Library</span>
+        </button>
+
+        <button class="nav-item" data-view="view-settings" data-index="3" title="Settings">
+          <span class="nav-icon-halo">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+
+        <span class="nav-divider" aria-hidden="true"></span>
+
+        <button id="nav-tray-btn" class="nav-item" type="button" title="Minimize to System Tray">
+          <span class="nav-icon-halo">
+            <svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </span>
+          <span class="nav-label">Tray</span>
+        </button>
+      </nav>
+
+      <!-- Active Download Mini-Indicator (Vertical Dock Modes: left/right) -->
+      <button id="mini-dl-vertical" class="mini-dl-vertical glass-bezel" title="Jump to Active Downloads">
+        <div class="mini-ring-wrap">
+          <svg class="mini-ring-svg" viewBox="0 0 36 36">
+            <circle class="mini-ring-track" cx="18" cy="18" r="14" />
+            <circle id="mini-ring-fill" class="mini-ring-fill" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="87.96" />
+          </svg>
+        </div>
+        <span id="mini-ring-pct" class="mini-ring-pct">0%</span>
+      </button>
+
+      <!-- Active Download Mini-Pill (Horizontal Dock Modes: top/bottom) -->
+      <div id="mini-dl-horizontal" class="mini-dl-horizontal glass-bezel">
+        <img id="mini-h-thumb" class="mini-dl-thumb" alt="" />
+        <div class="mini-dl-meta">
+          <div id="mini-h-title" class="mini-dl-title">Downloading...</div>
+          <div id="mini-h-stats" class="mini-dl-stats">0%</div>
+        </div>
+        <button id="mini-h-jump" class="btn-circle" title="View Downloads">
+          <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Viewport -->
+    <main class="main-viewport">
+      <div class="page-stack">
+        <!-- Page 1: Link & Search -->
+        <section id="view-link" class="page-view is-active" data-index="0">
+          <div class="content-container">
+            <div id="link-hero" class="link-hero">
+              <div class="hero-brand">
+                <span class="micro-label">Optical Media Engine</span>
+                <h1 class="editorial-title">Vloader</h1>
+                <p id="hero-subtitle" class="hero-subtitle">Paste any media URL or search YouTube directly</p>
+              </div>
+
+              <div class="search-capsule-wrap">
+                <form id="search-form" class="search-capsule glass-bezel">
+                  <div class="glass-rim-refract"></div>
+                  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+                  </svg>
+                  <input
+                    id="universal-input"
+                    class="search-input"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Paste URL or search YouTube..."
+                  />
+                  <button id="clear-input-btn" type="button" class="btn-circle hidden" title="Clear">
+                    <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </button>
+                  <button id="search-submit-btn" type="submit" class="btn-pill primary">Go</button>
+                </form>
+
+                <div id="link-inline-error" class="inline-error glass-bezel hidden"></div>
+                <div id="recent-chips-row" class="recent-chips-row"></div>
+                <div id="last-entered-slot" class="hidden" style="width:100%;max-width:680px;"></div>
+              </div>
+
+              <div id="search-loading-area" class="hidden" style="width:100%;margin-top:16px;"></div>
+              <div id="search-results-area" class="hidden" style="width:100%;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Page 2: Active Downloads -->
+        <section id="view-downloading" class="page-view" data-index="1">
+          <div class="content-container">
+            <header class="view-header">
+              <div class="view-header-left">
+                <span class="micro-label">Active Queue</span>
+                <h1 class="editorial-title">Downloads</h1>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div id="downloads-summary-pill" class="glass-chip">0 active</div>
+                <button id="downloads-open-folder-btn" type="button" class="btn-pill glass-bezel">Go to Folder</button>
+              </div>
+            </header>
+            <div id="downloads-grid" class="downloads-grid"></div>
+          </div>
+        </section>
+
+        <!-- Page 3: Library -->
+        <section id="view-library" class="page-view" data-index="2">
+          <div class="content-container">
+            <header class="view-header">
+              <div class="view-header-left">
+                <span class="micro-label">Completed Archive</span>
+                <h1 class="editorial-title">Library</h1>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:250px;">
+                  <input id="library-filter-input" class="glass-input" type="text" placeholder="Filter library..." />
+                </div>
+                <button id="library-open-folder-btn" type="button" class="btn-pill glass-bezel">Go to Folder</button>
+              </div>
+            </header>
+            <div id="library-grid" class="media-grid"></div>
+          </div>
+        </section>
+
+        <!-- Page 4: Settings -->
+        <section id="view-settings" class="page-view" data-index="3">
+          <div class="content-container">
+            <header class="view-header">
+              <div class="view-header-left">
+                <span class="micro-label">Configuration & Diagnostics</span>
+                <h1 class="editorial-title">Settings</h1>
+              </div>
+              <button id="settings-refresh-diag" class="btn-pill glass-bezel">Refresh Diagnostics</button>
+            </header>
+            <div id="settings-container" class="settings-grid"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Single Video / Playlist Inspector Modal -->
+    <div id="inspector-modal" class="modal-backdrop hidden">
+      <div id="inspector-sheet" class="modal-sheet glass-bezel"></div>
+    </div>
+
+    <!-- Full Raw Log Modal -->
+    <div id="log-modal" class="modal-backdrop hidden">
+      <div class="modal-sheet glass-bezel" style="max-width:720px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <span class="micro-label">Sub-Process Output</span>
+            <h2 id="log-modal-title" style="font-size:18px;font-weight:600;margin-top:2px;">Process Log</h2>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="copy-log-btn" class="btn-pill">Copy Log</button>
+            <button id="close-log-btn" class="btn-circle" title="Close">
+              <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <pre id="log-modal-pre" class="log-pre"></pre>
+      </div>
+    </div>
+
+    <!-- Close Confirmation Modal (Active Downloads Guard) -->
+    <div id="close-confirm-modal" class="modal-backdrop hidden">
+      <div class="modal-sheet glass-bezel" style="max-width:480px;">
+        <span class="micro-label">Active Downloads Running</span>
+        <h2 class="editorial-title" style="font-size:32px;">Keep downloading?</h2>
+        <p id="close-confirm-desc" style="color:var(--text-secondary);font-size:13px;">
+          Active downloads are still in progress. Choose how Vloader should handle the queue.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:8px;">
+          <button id="close-keep-btn" class="btn-pill">Keep Running</button>
+          <button id="close-cancel-quit-btn" class="btn-pill">Pause/Cancel &amp; Quit</button>
+          <button id="close-tray-btn" class="btn-pill primary">Minimize to Tray</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metered Network Prompt Modal -->
+    <div id="metered-modal" class="modal-backdrop hidden">
+      <div class="modal-sheet glass-bezel" style="max-width:460px;">
+        <span class="micro-label">Network Notice</span>
+        <h2 class="editorial-title" style="font-size:30px;">Metered connection</h2>
+        <p style="color:var(--text-secondary);font-size:13px;">
+          Windows reports your active connection as metered. Start this download anyway?
+        </p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+          <button id="metered-cancel-btn" class="btn-pill">Hold Download</button>
+          <button id="metered-proceed-btn" class="btn-pill primary">Download Anyway</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Already Downloaded (Duplicate) Modal -->
+    <div id="duplicate-modal" class="modal-backdrop hidden">
+      <div class="modal-sheet glass-bezel" style="max-width:500px;">
+        <span class="micro-label">Already in Library</span>
+        <h2 class="editorial-title" style="font-size:30px;">Already downloaded</h2>
+        <div style="display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,0.05);">
+          <img id="dup-thumb" src="" alt="" style="width:92px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
+          <div style="min-width:0;flex:1;">
+            <div id="dup-title" style="font-size:13.5px;font-weight:600;line-height:1.35;"></div>
+            <div id="dup-meta" style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;"></div>
+          </div>
+        </div>
+        <p style="color:var(--text-secondary);font-size:12.5px;">
+          This video was already downloaded with the format and quality shown above. Download it again anyway?
+        </p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+          <button id="dup-cancel-btn" class="btn-pill">Cancel</button>
+          <button id="dup-anyway-btn" class="btn-pill primary">Download Anyway</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multistage Bot Verification Assist Modal (Stages 3 & 4) -->
+    <div id="bot-assist-modal" class="modal-backdrop hidden">
+      <div class="modal-sheet glass-bezel" style="max-width:560px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <span class="micro-label">YouTube Verification Required</span>
+          <button id="bot-close-btn" type="button" class="btn-circle" title="Close">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <h2 class="editorial-title" style="font-size:30px;">Bot check assist</h2>
+        <p id="bot-assist-desc" style="color:var(--text-secondary);font-size:12.5px;line-height:1.5;"></p>
+
+        <div class="setting-row">
+          <span class="micro-label">Stage 3 · Use Signed-In Browser Cookies &amp; Retry</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-pill bot-browser-btn" data-browser="zen">Zen Browser</button>
+            <button type="button" class="btn-pill bot-browser-btn" data-browser="firefox">Firefox</button>
+            <button type="button" class="btn-pill bot-browser-btn" data-browser="chrome">Chrome</button>
+            <button type="button" class="btn-pill bot-browser-btn" data-browser="edge">Edge</button>
+            <button type="button" class="btn-pill bot-browser-btn" data-browser="brave">Brave</button>
+          </div>
+          <span style="font-size:11px;color:var(--text-muted);">
+            Tip: Chrome &amp; Edge lock their cookie database on Windows while open. Close them before retrying, or use Zen / Firefox.
+          </span>
+        </div>
+
+        <div class="setting-row">
+          <span class="micro-label">Stage 4 · Fallback: Import cookies.txt</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;color:var(--text-secondary);">Export YouTube cookies as Netscape <code>cookies.txt</code> and load directly:</span>
+            <button id="bot-import-cookies-btn" type="button" class="btn-pill primary">Import cookies.txt &amp; Retry</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="drag-overlay" class="drag-overlay hidden">
+      <div class="drag-overlay-box glass-bezel">
+        <span class="micro-label">Drop Media Link</span>
+        <h2 class="editorial-title" style="font-size:38px;margin-top:6px;">Release to Inspect</h2>
+      </div>
+    </div>
+
+    <!-- Completion Toasts -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

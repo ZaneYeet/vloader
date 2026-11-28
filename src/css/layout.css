@@ -1,0 +1,438 @@
+#app-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg-void);
+  overflow: hidden;
+}
+
+/* Ambient Thumbnail Backdrop Layer (Zero UI Chrome Color — Thumbnail Only) */
+.ambient-backdrop {
+  position: fixed;
+  inset: -40px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 650ms ease;
+  overflow: hidden;
+}
+
+.ambient-backdrop.active {
+  opacity: 0.28;
+}
+
+.ambient-backdrop-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(44px) saturate(130%);
+  transform: scale(1.12);
+}
+
+.ambient-backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 85% 65% at 50% 24%,
+    transparent 0%,
+    rgba(0, 0, 0, 0.72) 60%,
+    #000000 100%
+  );
+}
+
+/* Viewport & Safe Clearances per Dock Position */
+.main-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+#app-shell[data-nav-pos="left"] .main-viewport {
+  padding: 28px 36px 28px 94px;
+}
+
+#app-shell[data-nav-pos="right"] .main-viewport {
+  padding: 28px 94px 28px 36px;
+}
+
+#app-shell[data-nav-pos="top"] .main-viewport {
+  padding: 104px 36px 28px 36px;
+}
+
+#app-shell[data-nav-pos="bottom"] .main-viewport {
+  padding: 28px 36px 116px 36px;
+}
+
+/* Page Views & Orientation-Aware Spring Transitions */
+.page-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.page-view {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    transform var(--spring-page),
+    opacity 260ms ease,
+    visibility 0s linear 340ms;
+  will-change: transform, opacity;
+}
+
+.page-view.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform var(--spring-page),
+    opacity 260ms ease,
+    visibility 0s linear 0s;
+}
+
+.page-view.is-leaving {
+  pointer-events: none !important;
+  visibility: visible;
+}
+
+/* Vertical Nav Modes (left / right) -> Vertical Y Axis Transitions */
+#app-shell[data-nav-pos="left"] .page-view.enter-forward,
+#app-shell[data-nav-pos="right"] .page-view.enter-forward {
+  transform: translate3d(0, 30px, 0) scale(0.985);
+}
+#app-shell[data-nav-pos="left"] .page-view.leave-forward,
+#app-shell[data-nav-pos="right"] .page-view.leave-forward {
+  transform: translate3d(0, -30px, 0) scale(0.985);
+  opacity: 0;
+}
+
+#app-shell[data-nav-pos="left"] .page-view.enter-backward,
+#app-shell[data-nav-pos="right"] .page-view.enter-backward {
+  transform: translate3d(0, -30px, 0) scale(0.985);
+}
+#app-shell[data-nav-pos="left"] .page-view.leave-backward,
+#app-shell[data-nav-pos="right"] .page-view.leave-backward {
+  transform: translate3d(0, 30px, 0) scale(0.985);
+  opacity: 0;
+}
+
+/* Horizontal Nav Modes (top / bottom) -> Horizontal X Axis Transitions */
+#app-shell[data-nav-pos="top"] .page-view.enter-forward,
+#app-shell[data-nav-pos="bottom"] .page-view.enter-forward {
+  transform: translate3d(34px, 0, 0) scale(0.985);
+}
+#app-shell[data-nav-pos="top"] .page-view.leave-forward,
+#app-shell[data-nav-pos="bottom"] .page-view.leave-forward {
+  transform: translate3d(-34px, 0, 0) scale(0.985);
+  opacity: 0;
+}
+
+#app-shell[data-nav-pos="top"] .page-view.enter-backward,
+#app-shell[data-nav-pos="bottom"] .page-view.enter-backward {
+  transform: translate3d(-34px, 0, 0) scale(0.985);
+}
+#app-shell[data-nav-pos="top"] .page-view.leave-backward,
+#app-shell[data-nav-pos="bottom"] .page-view.leave-backward {
+  transform: translate3d(34px, 0, 0) scale(0.985);
+  opacity: 0;
+}
+
+/* Adaptive Floating Navigation Dock Container */
+.nav-dock-wrapper {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.nav-dock-wrapper > * {
+  pointer-events: auto;
+}
+
+#app-shell[data-nav-pos="left"] .nav-dock-wrapper {
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+}
+
+#app-shell[data-nav-pos="right"] .nav-dock-wrapper {
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+}
+
+#app-shell[data-nav-pos="top"] .nav-dock-wrapper {
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+}
+
+#app-shell[data-nav-pos="bottom"] .nav-dock-wrapper {
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column-reverse;
+}
+
+/* Primary Navigation Capsule */
+.nav-dock {
+  background: var(--glass-dock);
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+}
+
+#app-shell[data-nav-pos="top"] .nav-dock,
+#app-shell[data-nav-pos="bottom"] .nav-dock {
+  flex-direction: row;
+  padding: 8px 14px;
+  gap: 8px;
+}
+
+#app-shell[data-nav-pos="left"] .nav-dock,
+#app-shell[data-nav-pos="right"] .nav-dock {
+  flex-direction: column;
+  padding: 10px 7px;
+  gap: 6px;
+}
+
+#app-shell[data-nav-pos="left"] .nav-item,
+#app-shell[data-nav-pos="right"] .nav-item {
+  min-width: 44px;
+  padding: 5px;
+  gap: 0;
+}
+
+#app-shell[data-nav-pos="left"] .nav-label,
+#app-shell[data-nav-pos="right"] .nav-label {
+  display: none;
+}
+
+#app-shell[data-nav-pos="left"] .nav-badge,
+#app-shell[data-nav-pos="right"] .nav-badge {
+  top: 1px;
+  right: 1px;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 62px;
+  padding: 6px 8px;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  transition: color 200ms ease, transform var(--spring-ui);
+}
+
+#app-shell[data-nav-pos="top"] .nav-item,
+#app-shell[data-nav-pos="bottom"] .nav-item {
+  flex-direction: row;
+  min-width: auto;
+  padding: 5px 12px 5px 7px;
+  gap: 8px;
+}
+
+.nav-item:hover {
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  color: var(--text-primary);
+}
+
+.nav-icon-halo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  transition: background 220ms ease, box-shadow 220ms ease;
+}
+
+.nav-item.active .nav-icon-halo {
+  background: var(--glass-halo);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.nav-item svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  fill: none;
+}
+
+.nav-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.nav-badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+#app-shell[data-nav-pos="top"] .nav-badge,
+#app-shell[data-nav-pos="bottom"] .nav-badge {
+  position: static;
+}
+
+/* Active Download Mini-Indicator (Vertical Ring Mode) */
+.mini-dl-vertical {
+  display: none;
+  width: 66px;
+  padding: 10px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-dock);
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform var(--spring-ui);
+}
+
+.mini-dl-vertical:hover {
+  transform: scale(1.04);
+}
+
+#app-shell[data-nav-pos="left"] .mini-dl-vertical.visible,
+#app-shell[data-nav-pos="right"] .mini-dl-vertical.visible {
+  display: flex;
+}
+
+.mini-ring-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+
+.mini-ring-svg {
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+}
+
+.mini-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 2.5;
+}
+
+.mini-ring-fill {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 200ms ease;
+}
+
+.mini-ring-pct {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.04em;
+}
+
+/* Active Download Mini-Pill (Horizontal Bar Mode) */
+.mini-dl-horizontal {
+  display: none;
+  height: 46px;
+  max-width: 440px;
+  min-width: 290px;
+  padding: 5px 10px 5px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-dock);
+  align-items: center;
+  gap: 10px;
+}
+
+#app-shell[data-nav-pos="top"] .mini-dl-horizontal.visible,
+#app-shell[data-nav-pos="bottom"] .mini-dl-horizontal.visible {
+  display: flex;
+}
+
+.mini-dl-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mini-dl-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-dl-title {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-dl-stats {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+/* View Header Shell */
+.view-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-top: 6px;
+}
+
+.view-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.content-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  width: 100%;
+}

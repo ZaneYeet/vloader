@@ -1,0 +1,17 @@
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/target_out/
+target/
+
+# Large prebuilt binaries & setup installers (exceed GitHub 100 MB limit; attach to Releases instead)
+*.exe
+*.msi
+*.dll
+src-tauri/resources/bin/*.exe
+!src-tauri/resources/bin/README.txt
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
