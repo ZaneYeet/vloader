@@ -2,7 +2,27 @@
 
 > **100% Vibecoded FOSS** — A lightweight, ultrafast media downloader for YouTube, Instagram, X/Twitter, and 50+ websites.
 
-**Vloader** is a modern **yt-dlp GUI** built in **Rust** (Tauri v2) with a **Monochrome True Liquid Glass** AMOLED interface. Designed for maximum throughput and minimal footprint, it uses a **maximum of ~80 MB RAM** while accelerating downloads with parallel fragment connections and a decoupled two-stage FFmpeg pipeline.
+**Vloader** is a modern **yt-dlp GUI** built in **Rust** (Tauri v2) with a **Monochrome True Liquid Glass** AMOLED interface. Designed for maximum throughput and minimal footprint, it uses a **maximum of ~80 MB RAM** while giving you **extreme download customisability without touching a single CLI command**.
+
+---
+
+## Screenshots
+
+| Search & Link Hero | Active Downloads | Settings & Diagnostics |
+| :---: | :---: | :---: |
+| ![Vloader Search & Link](docs/screenshots/search.png) | ![Vloader Active Downloads](docs/screenshots/downloads.png) | ![Vloader Settings](docs/screenshots/settings.png) |
+
+---
+
+## Extreme Customisability — Zero CLI Required
+
+Every power-user `yt-dlp` & `ffmpeg` capability is exposed through clean visual controls:
+
+- **One-Click Media, Audio, Subtitles & Thumbnails:** Download full video+audio, extract **audio-only** (`MP3`, `M4A`, `Opus`), grab **subtitles only** (`SRT`/`VTT`, single language or all), or save **high-res thumbnails** directly — no terminal flags needed.
+- **Per-Stream Format & Multi-Audio Track Picker:** Visually inspect every available resolution, FPS, codec (`H.264`, `VP9`, `AV1`, `AAC`, `Opus`), and file size, or bundle multiple audio language tracks into `MKV`.
+- **Smart Editing & Cleanup Toggles:** Remove SponsorBlock segments, skip intros/outros, split by chapters, trim exact clip ranges (`Start` / `End`), or auto-recode to compatible `H.264/AAC` MP4.
+- **Playlist & Batch Queue Overrides:** Select specific playlist items and apply custom per-video overrides or shared batch defaults.
+- **Optional Power-User Escape Hatch:** Need a niche flag? Preset or per-job custom `yt-dlp` flags are still available in the Inspector & Settings.
 
 ---
 

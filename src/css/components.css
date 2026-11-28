@@ -21,9 +21,7 @@
 }
 
 .hero-brand .editorial-title {
-  -webkit-mask: linear-gradient(104deg, #000 44%, transparent 56%) 100% 0 / 330% 100% no-repeat;
-  mask: linear-gradient(104deg, #000 44%, transparent 56%) 100% 0 / 330% 100% no-repeat;
-  animation: aetherWordSweep 1.3s cubic-bezier(0.3, 0.55, 0.2, 1) 0.08s forwards;
+  animation: aetherReveal 700ms var(--spring-page) backwards;
 }
 
 .hero-subtitle {
