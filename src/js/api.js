@@ -45,6 +45,8 @@ export const api = {
   pickDownloadFolder: () => invoke("pick_download_folder"),
   pickCookiesFile: () => invoke("pick_cookies_file"),
   getSystemStatus: () => invoke("get_system_status"),
+  checkAppUpdate: () => invoke("check_app_update"),
+  installAppUpdate: (downloadUrl) => invoke("install_app_update", { downloadUrl }),
   confirmCloseAction: (action) => invoke("confirm_close_action", { action }),
   listen,
 };

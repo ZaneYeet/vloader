@@ -7,6 +7,7 @@ pub mod process;
 pub mod search;
 pub mod storage;
 pub mod system;
+pub mod updater;
 pub mod window;
 
 use downloader::DownloadManager;
@@ -342,6 +343,29 @@ async fn get_system_status(
 }
 
 #[tauri::command]
+async fn check_app_update() -> Result<updater::UpdateCheckResult, String> {
+    updater::check_for_update().await
+}
+
+#[tauri::command]
+async fn install_app_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    download_url: String,
+) -> Result<(), String> {
+    updater::download_and_launch_update(&app, &download_url).await?;
+    let dm = Arc::clone(&state.download_manager);
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        dm.cancel_all().await;
+        tokio::time::sleep(std::time::Duration::from_millis(180)).await;
+        handle.exit(0);
+        std::process::exit(0);
+    });
+    Ok(())
+}
+
+#[tauri::command]
 async fn confirm_close_action(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -524,6 +548,8 @@ pub fn run() {
             pick_download_folder,
             pick_cookies_file,
             get_system_status,
+            check_app_update,
+            install_app_update,
             confirm_close_action,
         ])
         .run(tauri::generate_context!())

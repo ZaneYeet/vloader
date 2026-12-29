@@ -1,6 +1,6 @@
 [package]
 name = "vloader"
-version = "1.0.0"
+version = "1.1.0"
 description = "Vloader - AMOLED Optical Liquid Glass YouTube & Web Media Downloader"
 authors = ["Vloader"]
 edition = "2021"

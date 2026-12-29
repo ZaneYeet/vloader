@@ -5,6 +5,48 @@ export function createSettingsView({ getSettings, onSettingsUpdated }) {
   const containerEl = document.getElementById("settings-container");
   const refreshDiagBtn = document.getElementById("settings-refresh-diag");
   let sysStatus = null;
+  let updateState = {
+    checking: false,
+    installing: false,
+    progressPct: 0,
+    statusText: "",
+    info: null,
+    error: "",
+  };
+
+  api.listen("update:progress", (e) => {
+    const p = e.payload || {};
+    updateState.installing = true;
+    updateState.progressPct = Number(p.progress_pct || 0);
+    updateState.statusText =
+      p.stage === "installing"
+        ? "Installing update & relaunching..."
+        : `Downloading update (${updateState.progressPct.toFixed(0)}%)...`;
+    const bar = containerEl.querySelector("#update-progress-fill");
+    const txt = containerEl.querySelector("#update-status-text");
+    if (bar) bar.style.width = `${updateState.progressPct.toFixed(1)}%`;
+    if (txt) txt.textContent = updateState.statusText;
+  });
+
+  async function checkUpdates() {
+    updateState.checking = true;
+    updateState.error = "";
+    updateState.statusText = "Checking GitHub Releases...";
+    render();
+    try {
+      const info = await api.checkAppUpdate();
+      updateState.info = info;
+      updateState.statusText = info.update_available
+        ? `Update available: v${info.latest_version}`
+        : `Up to date (v${info.current_version})`;
+    } catch (err) {
+      updateState.error = String(err);
+      updateState.statusText = "";
+    } finally {
+      updateState.checking = false;
+      render();
+    }
+  }
 
   async function loadAndRender() {
     try {
@@ -202,6 +244,41 @@ export function createSettingsView({ getSettings, onSettingsUpdated }) {
             : ""
         }
       </section>
+
+      <section class="glass-panel glass-bezel">
+        <span class="micro-label">App Updates · GitHub Releases</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <span style="font-size:13px;font-weight:600;color:var(--text-primary);">
+              Vloader ${updateState.info ? `v${escapeHtml(updateState.info.current_version)}` : "v1.1.0"}
+            </span>
+            <span id="update-status-text" class="setting-hint">
+              ${
+                updateState.error
+                  ? escapeHtml(updateState.error)
+                  : escapeHtml(updateState.statusText || "Check ZaneYeet/vloader for new releases")
+              }
+            </span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="check-update-btn" type="button" class="btn-pill" ${updateState.checking || updateState.installing ? "disabled" : ""}>
+              ${updateState.checking ? "Checking..." : "Check for Updates"}
+            </button>
+            ${
+              updateState.info?.update_available && updateState.info?.download_url
+                ? `<button id="install-update-btn" type="button" class="btn-pill primary" ${updateState.installing ? "disabled" : ""}>
+                    ${updateState.installing ? "Updating..." : `Update to v${escapeHtml(updateState.info.latest_version)} & Relaunch`}
+                  </button>`
+                : ""
+            }
+          </div>
+        </div>
+        ${
+          updateState.installing
+            ? `<div class="dl-progress-track"><div id="update-progress-fill" class="dl-progress-fill" style="width:${updateState.progressPct.toFixed(1)}%"></div></div>`
+            : ""
+        }
+      </section>
     `;
 
     containerEl.querySelectorAll(".nav-pos-btn").forEach((btn) => {
@@ -269,6 +346,23 @@ export function createSettingsView({ getSettings, onSettingsUpdated }) {
     });
     containerEl.querySelector("#clear-cookies-btn").addEventListener("click", () => {
       persist({ cookies_file: "" });
+    });
+    containerEl.querySelector("#check-update-btn")?.addEventListener("click", checkUpdates);
+    containerEl.querySelector("#install-update-btn")?.addEventListener("click", async () => {
+      const url = updateState.info?.download_url;
+      if (!url || updateState.installing) return;
+      updateState.installing = true;
+      updateState.progressPct = 0;
+      updateState.error = "";
+      updateState.statusText = "Starting update download...";
+      render();
+      try {
+        await api.installAppUpdate(url);
+      } catch (err) {
+        updateState.installing = false;
+        updateState.error = String(err);
+        render();
+      }
     });
   }
 

@@ -374,6 +374,21 @@ async function bootstrap() {
   Promise.all([downloadsView.syncInitial(), libraryView.refresh(), checkPendingClipboard()]).catch(
     () => {}
   );
+
+  // Non-blocking startup check for newer GitHub Releases
+  setTimeout(async () => {
+    try {
+      const upd = await api.checkAppUpdate();
+      if (upd?.update_available) {
+        downloadsView.showGreenToast(
+          `Vloader v${upd.latest_version} available in Settings`,
+          "UPDATE",
+          null,
+          "App Update Ready"
+        );
+      }
+    } catch {}
+  }, 3500);
 }
 
 bootstrap();
